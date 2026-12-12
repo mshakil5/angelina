@@ -36,11 +36,25 @@
 
     
 
-    <a href="{{ asset('Funding policy ADC.pdf') }}" 
-      download 
-      class="btn btn-primary">
-      <i class="fas fa-download"></i> Download Funding Policy
-    </a>
+    
+    @if ($fees->image)
+        <a href="{{ asset('images/master/' . $fees->image) }}"
+           download
+           class="btn btn-primary">
+          <i class="fas fa-download"></i> Download Funding Policy
+        </a>
+
+        @else
+
+        <a href="{{ asset('Funding policy ADC.pdf') }}" 
+          download 
+          class="btn btn-primary">
+          <i class="fas fa-download"></i> Download Funding Policy
+        </a>
+
+
+
+    @endif
 
 
   </div>

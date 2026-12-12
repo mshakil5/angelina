@@ -8,6 +8,7 @@ use App\Models\CompanyDetails;
 use App\Models\Master;
 use Intervention\Image\Facades\Image;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str; 
 
 class CompanyDetailsController extends Controller
 {
@@ -210,8 +211,8 @@ class CompanyDetailsController extends Controller
 
 
     public function fees()
-    {       
-        $fees = Master::where('name', 'fees')->first();
+    {
+        $fees = Master::firstOrCreate(['name' => 'fees']);
         return view('admin.company.fees', compact('fees'));
     }
 
@@ -219,13 +220,34 @@ class CompanyDetailsController extends Controller
     {
         $request->validate([
             'fees' => 'required|string',
+            'image' => 'nullable|file|mimes:pdf|max:5120', // 5 MB
         ]);
 
-        $companyDetails = Master::where('name', 'fees')->first();
+        $companyDetails = Master::firstOrCreate(['name' => 'fees']);
         $companyDetails->long_description = $request->fees;
+
+        if ($request->hasFile('image')) {
+            // delete old file
+            $oldPath = public_path('images/master/' . $companyDetails->image);
+            if ($companyDetails->image && file_exists($oldPath)) {
+                unlink($oldPath);
+            }
+
+            $file = $request->file('image');
+            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.pdf';
+
+            $destination = public_path('images/master');
+            if (!file_exists($destination)) {
+                mkdir($destination, 0775, true);
+            }
+
+            $file->move($destination, $filename);
+            $companyDetails->image = $filename;
+        }
+
         $companyDetails->save();
 
-        return redirect()->back()->with('success', 'Food Choice updated successfully.');
+        return redirect()->back()->with('success', 'Fees updated successfully.');
     }
 
     public function jobInfo()
