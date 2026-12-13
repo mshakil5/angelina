@@ -250,6 +250,87 @@ class CompanyDetailsController extends Controller
         return redirect()->back()->with('success', 'Fees updated successfully.');
     }
 
+
+
+    public function facilities()
+    {
+        $facilities = Master::firstOrCreate(['name' => 'nurseryFacilities']);
+
+        // Seed the form with saved features; fall back to the current hardcoded ones
+        $features = json_decode($facilities->long_description ?? '', true);
+        if (!is_array($features) || empty($features)) {
+            $features = [
+                ['icon' => '🚗', 'title' => 'Parking', 'text' => 'Ample on-site parking for families.'],
+                ['icon' => 'bi bi-basket3-fill', 'title' => 'Creative & Messy Play Zone', 'text' => 'Children can paint, craft and explore textures in a fun, safe space.'],
+                ['icon' => 'bi bi-droplet-fill', 'title' => 'Learning & Activity Rooms', 'text' => 'Room design for early learning activities.'],
+                ['icon' => 'bi bi-shield-lock-fill', 'title' => 'Secure Access', 'text' => 'Intercom and secure entry systems.'],
+                ['icon' => 'bi bi-phone-fill', 'title' => 'Family App', 'text' => 'Daily updates: photos, naps, meals & messaging.'],
+                ['icon' => 'bi bi-tree-fill', 'title' => 'Outdoor Play', 'text' => 'Age-appropriate gardens and play spaces.'],
+            ];
+        }
+
+        return view('admin.company.facilities', compact('facilities', 'features'));
+    }
+
+    public function facilitiesUpdate(Request $request)
+    {
+
+
+
+        $request->validate([
+            'short_title'        => 'nullable|string|max:255',
+            'long_title'         => 'nullable|string|max:255',
+            'short_description'  => 'nullable|string|max:1000',
+            'meta_image'         => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
+            'features'           => 'nullable|array',
+            'features.*.icon'    => 'nullable|string|max:100',
+            'features.*.title'   => 'required_with:features|string|max:255',
+            'features.*.text'    => 'nullable|string|max:255',
+        ]);
+
+        $facilities = Master::firstOrCreate(['name' => 'nurseryFacilities']);
+        $facilities->short_title       = $request->short_title;
+        $facilities->long_title        = $request->long_title;
+        $facilities->short_description = $request->short_description;
+
+        // Save features as JSON in long_description (rows without a title are dropped)
+        $features = collect($request->input('features', []))
+            ->filter(fn ($f) => !empty($f['title']))
+            ->values()
+            ->map(fn ($f) => [
+                'icon'  => $f['icon'] ?? '',
+                'title' => $f['title'],
+                'text'  => $f['text'] ?? '',
+            ])
+            ->toArray();
+
+        $facilities->long_description = empty($features) ? null : json_encode($features);
+
+        if ($request->hasFile('meta_image')) {
+            // delete old file
+            $oldPath = public_path('images/meta_image/' . $facilities->meta_image);
+            if ($facilities->meta_image && file_exists($oldPath)) {
+                unlink($oldPath);
+            }
+
+            $file = $request->file('meta_image');
+            $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
+                        . '.' . $file->getClientOriginalExtension();
+
+            $destination = public_path('images/meta_image');
+            if (!file_exists($destination)) {
+                mkdir($destination, 0775, true);
+            }
+
+            $file->move($destination, $filename);
+            $facilities->meta_image = $filename;
+        }
+
+        $facilities->save();
+
+        return redirect()->back()->with('success', 'Facilities section updated successfully.');
+    }
+
     public function jobInfo()
     {       
         $data = Master::where('name', 'jobInfo')->first();

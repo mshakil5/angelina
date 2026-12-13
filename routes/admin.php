@@ -149,6 +149,9 @@ Route::group(['prefix' =>'admin/', 'middleware' => ['auth', 'is_admin']], functi
     Route::get('/fees', [CompanyDetailsController::class, 'fees'])->name('admin.fees');
     Route::post('/fees', [CompanyDetailsController::class, 'feesUpdate'])->name('admin.fees');
 
+    Route::get('/facilities', [CompanyDetailsController::class, 'facilities'])->name('admin.facilities');
+    Route::post('/facilities', [CompanyDetailsController::class, 'facilitiesUpdate'])->name('admin.facilities');
+
     
     Route::get('/job-info', [CompanyDetailsController::class, 'jobInfo'])->name('admin.jobInfo');
     Route::post('/job-info', [CompanyDetailsController::class, 'jobInfoUpdate'])->name('admin.jobInfo');

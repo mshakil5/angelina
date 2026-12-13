@@ -239,129 +239,104 @@
 
 
   <!-- ===== Facilities / Features Section ===== -->
-<section id="facilities" class="py-5 bg-white">
-  <div class="container">
-    <div class="row align-items-center g-4">
-      <!-- LEFT: Title + feature list -->
-      <div class="col-lg-6 position-relative">
-        <!-- Butterfly background image (centered, behind content) -->
-        <div style="
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          z-index: 0;
-          opacity: 0.50;
-          pointer-events: none;
-          width: 250px;
-          height: 250px;
-          background: url('images/butterfly.jpg') center center/contain no-repeat;
-        " aria-hidden="true"></div>
-        <div class="pe-lg-4 position-relative" style="z-index:1;">
-          <!-- Main heading (adapted from Busy Bees wording) -->
-        <h3 class="h5 text-uppercase text-muted mb-2">{{ $nurseryFacilities->short_title ?? 'Nursery Facilities' }}</h3>
-        <h2 class="fw-bold mb-4">{{ $nurseryFacilities->long_title ?? 'Nursery Facilities at Angelinas Day Care' }}</h2>
+  <!-- ===== Facilities / Features Section ===== -->
+  <section id="facilities" class="py-5 bg-white">
+    <div class="container">
+      <div class="row align-items-center g-4">
 
-        <p class="lead text-muted mb-4">
-            {{ $nurseryFacilities->short_description ?? "Here's a snapshot of some of the facilities and services we offer." }}
-        </p>
+        {{-- =====================================================
+            Load feature cards from Master (long_description JSON),
+            falling back to these defaults if nothing is saved yet.
+            ========================================================= --}}
+        @php
+            $features = json_decode($nurseryFacilities->long_description ?? '', true);
+            if (!is_array($features) || empty($features)) {
+                $features = [
+                    ['icon' => 'bi bi-car-front-fill',  'title' => 'Parking',                        'text' => 'Ample on-site parking for families.'],
+                    ['icon' => 'bi bi-basket3-fill',    'title' => 'Creative & Messy Play Zone',      'text' => 'Children can paint, craft and explore textures in a fun, safe space.'],
+                    ['icon' => 'bi bi-droplet-fill',    'title' => 'Learning & Activity Rooms',        'text' => 'Room design for early learning activities.'],
+                    ['icon' => 'bi bi-shield-lock-fill','title' => 'Secure Access',                   'text' => ''],
+                    ['icon' => 'bi bi-phone-fill',      'title' => 'Family App',                      'text' => 'Daily updates: photos, naps, meals & messaging.'],
+                    ['icon' => 'bi bi-tree-fill',       'title' => 'Outdoor Play',                    'text' => 'Age-appropriate gardens and play spaces.'],
+                ];
+            }
+        @endphp
 
-          <!-- Feature grid (icons + label + short) -->
-          <div class="row g-3">
-        <!-- Feature item -->
-        <div class="col-6">
-          <div class="feature-card p-3 rounded-3 h-100 d-flex align-items-start gap-3">
-            <div class="feature-icon rounded-circle d-flex align-items-center justify-content-center">
-          <!-- change to any icon you prefer -->
-          <span class="fs-5" aria-hidden="true">🚗</span>
+        <!-- LEFT: Title + feature list -->
+        <div class="col-lg-6 position-relative">
+          <!-- Butterfly background image (centered, behind content) -->
+          <div style="
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            opacity: 0.50;
+            pointer-events: none;
+            width: 250px;
+            height: 250px;
+            background: url('images/butterfly.jpg') center center/contain no-repeat;
+          " aria-hidden="true"></div>
+
+          <div class="pe-lg-4 position-relative" style="z-index:1;">
+            <h3 class="h5 text-uppercase text-muted mb-2">
+                {{ $nurseryFacilities->short_title ?? 'Nursery Facilities' }}
+            </h3>
+            <h2 class="fw-bold mb-4">
+                {{ $nurseryFacilities->long_title ?? 'Nursery Facilities at Angelinas Day Care' }}
+            </h2>
+
+            <p class="lead text-muted mb-4">
+                {{ $nurseryFacilities->short_description ?? "Here's a snapshot of some of the facilities and services we offer." }}
+            </p>
+
+            <!-- Feature grid (icons + label + short text) — rendered from Master -->
+            <div class="row g-3">
+                @foreach($features as $feature)
+                  <div class="col-6">
+                    <div class="feature-card p-3 rounded-3 h-100 d-flex align-items-start gap-3">
+                      <div class="feature-icon rounded-circle d-flex align-items-center justify-content-center">
+                          @if(!empty($feature['icon']))
+                              @if(\Illuminate\Support\Str::startsWith($feature['icon'], 'bi '))
+                                <span class="{{ $feature['icon'] }} fs-5" aria-hidden="true"></span>
+                              @else
+                                <span class="fs-5" aria-hidden="true">{{ $feature['icon'] }}</span>
+                              @endif
+                          @endif
+                      </div>
+                      <div>
+                        <div class="fw-semibold">{{ $feature['title'] ?? '' }}</div>
+                        @if(!empty($feature['text']))
+                          <small class="text-muted d-block">{{ $feature['text'] }}</small>
+                        @endif
+                      </div>
+                    </div>
+                  </div>
+                @endforeach
             </div>
-            <div>
-          <div class="fw-semibold">Parking</div>
-          <small class="text-muted d-block">Ample on-site parking for families.</small>
+
+            <!-- CTA -->
+            <!--
+            <div class="mt-4">
+              <a href="#visit" class="btn btn-outline-primary me-2">Book a Tour</a>
+              <a href="#contact" class="btn btn-link">Contact Us</a>
             </div>
+            -->
           </div>
         </div>
 
-        <div class="col-6">
-          <div class="feature-card p-3 rounded-3 h-100 d-flex align-items-start gap-3">
-            <div class="feature-icon rounded-circle d-flex align-items-center justify-content-center">
-          <span class="bi bi-basket3-fill fs-5" aria-hidden="true"></span>
-            </div>
-            <div>
-          <div class="fw-semibold">Creative & Messy Play Zone</div>
-          <small class="text-muted d-block">Children can paint, craft and explore textures in a fun</small>
-            </div>
+        <!-- RIGHT: Image / gallery -->
+        <div class="col-lg-6">
+          <div class="position-relative">
+              <img src="{{ $nurseryFacilities->meta_image ? asset('images/meta_image/'.$nurseryFacilities->meta_image) : asset('resources/frontend/images/facilities.jpeg') }}"
+                  alt="Nursery facilities"
+                  class="img-fluid rounded-3 w-100 shadow-sm">
           </div>
         </div>
 
-        <div class="col-6">
-          <div class="feature-card p-3 rounded-3 h-100 d-flex align-items-start gap-3">
-            <div class="feature-icon rounded-circle d-flex align-items-center justify-content-center">
-          <span class="bi bi-droplet-fill fs-5" aria-hidden="true"></span>
-            </div>
-            <div>
-          <div class="fw-semibold">Learning & Activity Rooms</div>
-          <small class="text-muted d-block">Room design for early learning activities</small>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-6">
-          <div class="feature-card p-3 rounded-3 h-100 d-flex align-items-start gap-3">
-            <div class="feature-icon rounded-circle d-flex align-items-center justify-content-center">
-          <span class="bi bi-shield-lock-fill fs-5" aria-hidden="true"></span>
-            </div>
-            <div>
-          <div class="fw-semibold">Secure Access</div>
-          {{-- <small class="text-muted d-block">Intercom and secure entry systems.</small> --}}
-            </div>
-          </div>
-        </div>
-
-        <div class="col-6">
-          <div class="feature-card p-3 rounded-3 h-100 d-flex align-items-start gap-3">
-            <div class="feature-icon rounded-circle d-flex align-items-center justify-content-center">
-          <span class="bi bi-phone-fill fs-5" aria-hidden="true"></span>
-            </div>
-            <div>
-          <div class="fw-semibold">Family App</div>
-          <small class="text-muted d-block">Daily updates: photos, naps, meals & messaging.</small>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-6">
-          <div class="feature-card p-3 rounded-3 h-100 d-flex align-items-start gap-3">
-            <div class="feature-icon rounded-circle d-flex align-items-center justify-content-center">
-          <span class="bi bi-tree-fill fs-5" aria-hidden="true"></span>
-            </div>
-            <div>
-          <div class="fw-semibold">Outdoor Play</div>
-          <small class="text-muted d-block">Age-appropriate gardens and play spaces.</small>
-            </div>
-          </div>
-        </div>
-          </div>
-
-          <!-- CTA -->
-          <!-- <div class="mt-4">
-        <a href="#visit" class="btn btn-outline-primary me-2">Book a Tour</a>
-        <a href="#contact" class="btn btn-link">Contact Us</a>
-          </div> -->
-        </div>
-      </div>
-
-      <!-- RIGHT: Image / gallery -->
-      <div class="col-lg-6">
-        <div class="position-relative">
-            <img src="{{ $nurseryFacilities->meta_image ? asset('images/meta_image/'.$nurseryFacilities->meta_image) : asset('resources/frontend/images/facilities.jpeg') }}" 
-                alt="Nursery facilities" 
-                class="img-fluid rounded-3 w-100 shadow-sm">
-        </div>
-      </div>
-    </div> <!-- /.row -->
-  </div> <!-- /.container -->
-</section>
+      </div> <!-- /.row -->
+    </div> <!-- /.container -->
+  </section>
 
 
 <!-- ===== Our Rooms Section ===== -->

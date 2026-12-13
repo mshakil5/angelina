@@ -183,6 +183,13 @@
             </li>
 
             <li class="nav-item">
+                <a href="{{ route('admin.facilities') }}" class="nav-link {{ Route::is('admin.facilities') ? 'active' : '' }}">
+                    <i class="fas fa-info-circle nav-icon"></i>
+                    <p>Facilities</p>
+                </a>
+            </li>
+
+            <li class="nav-item">
                 <a href="{{ route('admin.foodChoice') }}" class="nav-link {{ Route::is('admin.foodChoice') ? 'active' : '' }}">
                     <i class="fas fa-info-circle nav-icon"></i>
                     <p>Food Choice</p>
